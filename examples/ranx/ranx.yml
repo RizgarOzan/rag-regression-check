@@ -1,0 +1,32 @@
+name: Check ranx rankings
+on:
+  pull_request:
+    paths:
+      - 'ranx-results/*.trec'
+      - '.github/workflows/ranx.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: RizgarOzan/rag-regression-check
+          ref: c37af86ea063664d39da5973c20fe77772173d23
+          path: ranking-check
+          persist-credentials: false
+      - name: Convert saved ranx runs
+        run: |
+          for run in baseline candidate; do
+            python3 ranking-check/examples/beir/export.py --trec-qrels ranx-results/qrels.trec "ranx-results/$run.trec" > "$RUNNER_TEMP/$run.json"
+          done
+      - uses: ./ranking-check
+        with:
+          baseline: ${{ runner.temp }}/baseline.json
+          candidate: ${{ runner.temp }}/candidate.json
+          k: 1

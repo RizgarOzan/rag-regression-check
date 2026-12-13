@@ -14,6 +14,7 @@ Python standard library. It needs no API key, model or network call to score.
 
 | Try a change | What you can see |
 |---|---|
+| [Which regressions are ID ties?](examples/duplicate-ids) | Run 50 NanoArguAna queries twice. Identical text can change nDCG when the tie order changes. |
 | [Use it on every PR](https://github.com/RizgarOzan/rag-regression-check/tree/main/examples/pull-request) | Generate fresh results and compare them with the baseline from the PR base. |
 | [Check your documentation](examples/docs-search) | Index a Markdown folder locally and see whether readers can find the right page after an edit. |
 | [Compare two CSV rankings](examples/csv) | Score a spreadsheet of labelled search results without running a database. |

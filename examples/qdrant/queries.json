@@ -1,0 +1,5 @@
+[
+  {"id": "query-numeric", "relevant": ["0", "42"]},
+  {"id": "query-uuid", "relevant": ["5c56c793-69f3-4fbf-87e6-c4bf54c28c26"]},
+  {"id": "query-empty", "relevant": ["17"]}
+]

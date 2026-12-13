@@ -6,15 +6,15 @@ import sys
 from pathlib import Path
 
 
-def ids(values):
+def ids(values, location):
     if not isinstance(values, list) or not all(isinstance(x, str) and x.strip() for x in values):
-        raise ValueError("Expected a list of nonempty string IDs")
+        raise ValueError(f"{location}: Expected a list of nonempty string IDs")
     if len(set(values)) != len(values):
-        raise ValueError("Duplicate document ID within a list")
+        raise ValueError(f"{location}: Duplicate document ID within a list")
     return set(values)
 
 
-def index(rows):
+def index(rows, role):
     if not isinstance(rows, list) or not rows:
         raise ValueError("Expected a nonempty JSON array")
     result = {}
@@ -24,10 +24,11 @@ def index(rows):
         q = row["id"]
         if not isinstance(q, str) or not q.strip() or q in result:
             raise ValueError(f"Invalid or duplicate query ID at row {i}")
-        gold = ids(row["relevant"])
+        location = f"{role} row {i}"
+        gold = ids(row["relevant"], f"{location} relevant")
         if not gold:
-            raise ValueError(f"No relevant documents at row {i}")
-        ids(row["retrieved"])
+            raise ValueError(f"{location} relevant: No relevant documents")
+        ids(row["retrieved"], f"{location} retrieved")
         result[q] = (gold, row["retrieved"])
     return result
 
@@ -42,7 +43,7 @@ def score(gold, ranking, k):
 def compare(base, candidate, k):
     if type(k) is not int or k < 1:
         raise ValueError("k must be a positive integer")
-    a, b = index(base), index(candidate)
+    a, b = index(base, "baseline"), index(candidate, "candidate")
     if a.keys() != b.keys():
         raise ValueError("Query IDs differ between runs")
     if any(a[q][0] != b[q][0] for q in a):

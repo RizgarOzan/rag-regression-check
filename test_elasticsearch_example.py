@@ -25,6 +25,28 @@ class ElasticsearchExampleTests(unittest.TestCase):
     def test_document_hits_fall_back_to_unicode_id(self):
         self.assertEqual(self.rows[2]["retrieved"], ["文書-一"])
 
+    def test_document_id_works_without_hit_id(self):
+        queries = [{"id": "q", "relevant": ["article-7"]}]
+        responses = {"q": {"hits": {"hits": [{"_source": {"document_id": "article-7"}}]}}}
+
+        self.assertEqual(rankings(queries, responses)[0]["retrieved"], ["article-7"])
+
+    def test_invalid_document_id_does_not_fall_back(self):
+        queries = [{"id": "q", "relevant": ["article-7"]}]
+        for document_id in ("", " ", None, 7):
+            with self.subTest(document_id=document_id):
+                hit = {"_id": "article-7", "_source": {"document_id": document_id}}
+                responses = {"q": {"hits": {"hits": [hit]}}}
+                with self.assertRaisesRegex(ValueError, "Document IDs must be nonempty strings"):
+                    rankings(queries, responses)
+
+    def test_hit_without_either_id_is_rejected(self):
+        queries = [{"id": "q", "relevant": ["article-7"]}]
+        responses = {"q": {"hits": {"hits": [{"_source": {}}]}}}
+
+        with self.assertRaises(KeyError):
+            rankings(queries, responses)
+
     def test_output_is_accepted_by_compare(self):
         scores = compare(self.rows, self.rows, 2)
         for baseline, candidate in scores.values():

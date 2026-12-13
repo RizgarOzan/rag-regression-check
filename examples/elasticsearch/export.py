@@ -11,7 +11,7 @@ class Query(TypedDict):
     relevant: list[str]
 
 
-class Source(TypedDict):
+class Source(TypedDict, total=False):
     document_id: str
 
 
@@ -19,7 +19,7 @@ class OptionalHitFields(TypedDict, total=False):
     _source: Source
 
 
-class Hit(OptionalHitFields):
+class Hit(OptionalHitFields, total=False):
     _id: str
 
 
@@ -41,7 +41,8 @@ def rankings(queries: list[Query], responses: dict[str, SearchResponse]) -> list
         retrieved: list[str] = []
         seen: set[str] = set()
         for hit in responses[query["id"]]["hits"]["hits"]:
-            document_id = hit.get("_source", {}).get("document_id", hit["_id"])
+            source = hit.get("_source", {})
+            document_id = source["document_id"] if "document_id" in source else hit["_id"]
             if not isinstance(document_id, str) or not document_id.strip():
                 raise ValueError("Document IDs must be nonempty strings")
             if document_id not in seen:

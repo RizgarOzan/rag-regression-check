@@ -10,9 +10,13 @@ Bring results from any retriever. The action compares IDs, so it works across
 languages without tokenizing text. It runs locally on the runner with the
 Python standard library. It needs no API key, model or network call to score.
 
+**Start with your data.** [Chroma](examples/chroma) · [BEIR / TREC](examples/beir) · [Haystack and LlamaIndex](examples/frameworks) · [CSV](examples/csv)
+
 | Try a change | What you can see |
 |---|---|
 | [Use it on every PR](https://github.com/RizgarOzan/rag-regression-check/tree/main/examples/pull-request) | Generate fresh results and compare them with the baseline from the PR base. |
+| [Check your documentation](examples/docs-search) | Index a Markdown folder locally and see whether readers can find the right page after an edit. |
+| [Compare two CSV rankings](examples/csv) | Score a spreadsheet of labelled search results without running a database. |
 | [Elasticsearch](https://github.com/RizgarOzan/rag-regression-check/tree/main/examples/elasticsearch) | Turn saved hits into ranked document IDs. Try a repeated chunk and an empty result without a running cluster. |
 | [SQLite FTS5](https://github.com/RizgarOzan/rag-regression-check/tree/main/examples/sqlite) · [CI runs](https://github.com/RizgarOzan/rag-regression-check/actions/workflows/sqlite.yml) | Boost title matches in a small help centre. The refund policy moves ahead of a shipping article. |
 | [One-file demo](#try-it) | Push one hit below the cutoff and watch the check fail. |

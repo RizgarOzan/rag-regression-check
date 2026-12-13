@@ -1,0 +1,5 @@
+[
+  {"id": "returns", "relevant": ["refunds"]},
+  {"id": "shipping", "relevant": ["kargo"]},
+  {"id": "transit", "relevant": ["地下鉄"]}
+]

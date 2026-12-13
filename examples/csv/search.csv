@@ -1,0 +1,5 @@
+query_id,document_id,relevant,baseline_rank,candidate_rank
+refund,returns,1,2,1
+refund,tracking,0,1,2
+fatura,pdf,1,,1
+fatura,invoice,0,1,

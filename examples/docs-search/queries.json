@@ -1,0 +1,6 @@
+[
+  {"id":"vector-db","query":"Chroma query batch","relevant":["chroma/README.md"]},
+  {"id":"ci","query":"every pull request","relevant":["pull-request/README.md"]},
+  {"id":"research","query":"BEIR qrels","relevant":["beir/README.md"]},
+  {"id":"chunked","query":"Elasticsearch hits","relevant":["elasticsearch/README.md"]}
+]

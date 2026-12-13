@@ -1,0 +1,44 @@
+name: Ranking examples
+on:
+  workflow_dispatch:
+  push:
+    paths: ['examples/**', 'check.py', '.github/workflows/examples.yml']
+  pull_request:
+    paths: ['examples/**', 'check.py', '.github/workflows/examples.yml']
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Convert saved BEIR and Chroma runs
+        run: |
+          python3 examples/beir/export.py examples/beir/qrels.tsv examples/beir/baseline.run.trec > base.json
+          python3 examples/beir/export.py examples/beir/qrels.tsv examples/beir/candidate.json > new.json
+          python3 examples/chroma/export.py examples/chroma/queries.json examples/chroma/baseline.json > old-batch.json
+          python3 examples/chroma/export.py examples/chroma/queries.json examples/chroma/candidate.json > new-batch.json
+      - name: Score BEIR at two results
+        uses: ./
+        with:
+          baseline: base.json
+          candidate: new.json
+          k: 2
+      - name: Score Chroma at one result
+        uses: ./
+        with:
+          baseline: old-batch.json
+          candidate: new-batch.json
+          k: 1
+      - name: Compare the labelled spreadsheet
+        run: python3 examples/csv/export.py examples/csv/search.csv .rankings/csv
+      - name: Score the spreadsheet at one result
+        uses: ./
+        with:
+          baseline: .rankings/csv/baseline.json
+          candidate: .rankings/csv/candidate.json
+          k: 1
+      - name: Check the documentation and framework examples
+        run: python3 -m unittest -v test_tools test_frameworks

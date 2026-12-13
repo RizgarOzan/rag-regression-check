@@ -1,4 +1,5 @@
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from check import compare
@@ -10,6 +11,23 @@ QRELS = HERE / "qrels.tsv"
 
 
 class BeirTests(unittest.TestCase):
+    def test_trec_judgments_match_beir(self):
+        scores = load_scores(HERE / "baseline.run.trec")
+        path = HERE / "qrels.trec"
+        for grade in (1, 2):
+            self.assertEqual(rankings(path, scores, grade, trec=True),
+                             rankings(QRELS, scores, grade))
+        with self.assertRaisesRegex(ValueError, "header"):
+            rankings(path, scores)
+
+    def test_invalid_trec_judgments_report_line(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "qrels"
+            for row in ("q 0 d 2", "q d 1", "q 0 other invalid", "q Q0 x 1 2 run"):
+                path.write_text("q 0 d 1\n" + row, encoding="utf-8")
+                with self.subTest(row=row), self.assertRaisesRegex(ValueError, "line 2"):
+                    rankings(path, {}, trec=True)
+
     def test_trec_ties_missing_query_and_json_comparison(self):
         before = rankings(QRELS, load_scores(HERE / "baseline.run.trec"))
         after = rankings(QRELS, load_scores(HERE / "candidate.json"))

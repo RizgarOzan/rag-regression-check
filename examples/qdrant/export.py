@@ -19,15 +19,15 @@ def point_id(value):
 
 def rankings(queries, responses):
     rows = []
-    for query in queries:
+    for row, query in enumerate(queries, 1):
         qid = query["id"]
         if qid not in responses:
-            raise ValueError(f"No saved Qdrant response for query {qid!r}")
+            raise ValueError(f"No saved Qdrant response at row {row}")
         retrieved = []
         for point in responses[qid]["result"]["points"]:
             pid = point_id(point["id"])
             if pid in retrieved:
-                raise ValueError(f"Duplicate point ID {pid!r} for query {qid!r}")
+                raise ValueError(f"Duplicate point ID at row {row}")
             retrieved.append(pid)
         rows.append({"id": qid, "relevant": query["relevant"], "retrieved": retrieved})
     return rows

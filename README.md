@@ -10,7 +10,7 @@ Bring results from any retriever. The action compares IDs, so it works across
 languages without tokenizing text. It runs locally on the runner with the
 Python standard library. It needs no API key, model or network call to score.
 
-**Start with your data.** [Chroma](examples/chroma) · [BEIR / TREC](examples/beir) · [Haystack and LlamaIndex](examples/frameworks) · [CSV](examples/csv)
+**Start with your data.** [Qdrant](examples/qdrant) · [Chroma](examples/chroma) · [BEIR / TREC](examples/beir) · [Haystack and LlamaIndex](examples/frameworks) · [CSV](examples/csv)
 
 | Try a change | What you can see |
 |---|---|

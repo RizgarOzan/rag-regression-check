@@ -28,8 +28,14 @@ class QdrantExampleTests(unittest.TestCase):
 
     def test_missing_response_raises_clear_error(self):
         del self.responses["query-empty"]
-        with self.assertRaisesRegex(ValueError, "No saved Qdrant response for query 'query-empty'"):
+        with self.assertRaisesRegex(ValueError, "^No saved Qdrant response at row 3$"):
             rankings(self.queries, self.responses)
+
+    def test_duplicate_error_omits_ids(self):
+        queries = [{"id": "private-query", "relevant": ["a"]}]
+        responses = {"private-query": {"result": {"points": [{"id": 123456}] * 2}}}
+        with self.assertRaisesRegex(ValueError, "^Duplicate point ID at row 1$"):
+            rankings(queries, responses)
 
     def test_invalid_point_ids_are_rejected(self):
         queries = [{"id": "q", "relevant": ["1"]}]

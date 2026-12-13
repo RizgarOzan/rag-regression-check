@@ -20,19 +20,37 @@ def load_scores(path):
         return scores
 
 
-def rankings(qrels, scores, min_grade=1):
+def judgments(stream, trec):
+    if trec:
+        for number, line in enumerate(stream, 1):
+            if not line.strip():
+                continue
+            fields = line.split()
+            if len(fields) != 4:
+                raise ValueError(f"Expected four TREC qrels fields at line {number}")
+            query, _, doc, grade = fields
+            yield number, query, doc, grade
+        return
+    reader = csv.reader(stream, delimiter="\t")
+    if next(reader, None) != ["query-id", "corpus-id", "score"]:
+        raise ValueError("Expected a BEIR qrels TSV header")
+    for query, doc, grade in reader:
+        yield reader.line_num, query, doc, grade
+
+
+def rankings(qrels, scores, min_grade=1, *, trec=False):
     if min_grade < 1:
         raise ValueError("Minimum grade must be positive")
     gold = {}
     with qrels.open(encoding="utf-8-sig", newline="") as stream:
-        reader = csv.reader(stream, delimiter="\t")
-        if next(reader, None) != ["query-id", "corpus-id", "score"]:
-            raise ValueError("Expected a BEIR qrels TSV header")
-        for query, doc, grade in reader:
+        for number, query, doc, grade in judgments(stream, trec):
             labels = gold.setdefault(query, {})
             if not query.strip() or not doc.strip() or doc in labels:
-                raise ValueError(f"Empty ID or duplicate judgment at line {reader.line_num}")
-            labels[doc] = int(grade)
+                raise ValueError(f"Empty ID or duplicate judgment at line {number}")
+            try:
+                labels[doc] = int(grade)
+            except ValueError:
+                raise ValueError(f"Expected an integer grade at line {number}") from None
     if not gold or not isinstance(scores, dict) or scores.keys() - gold.keys():
         raise ValueError("Check the split and supply document scores, not summary metrics")
 
@@ -57,9 +75,11 @@ if __name__ == "__main__":
     parser.add_argument("qrels", type=Path)
     parser.add_argument("run", type=Path)
     parser.add_argument("--min-grade", type=int, default=1)
+    parser.add_argument("--trec-qrels", action="store_true",
+                        help="Read four-column TREC judgments (query iteration document grade)")
     args = parser.parse_args()
     try:
-        rows = rankings(args.qrels, load_scores(args.run), args.min_grade)
+        rows = rankings(args.qrels, load_scores(args.run), args.min_grade, trec=args.trec_qrels)
     except (ValueError, OSError, csv.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(rows, indent=2))

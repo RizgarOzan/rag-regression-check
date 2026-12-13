@@ -36,3 +36,24 @@ the same positive grade threshold for both runs. A query with no qualifying
 document stops the export. The action scores binary relevance, so its nDCG
 can differ from BEIR's graded evaluation. If a dataset excludes self-matches,
 remove them from both runs before export.
+
+## Use TREC judgments
+
+If your [qrels](https://github.com/usnistgov/trec_eval/blob/main/formats.c)
+look like `q1 0 paper-a 2`, pass `--trec-qrels` to both exports. Each line
+contains a query ID, an iteration, a document ID and an integer grade.
+Use spaces or tabs and omit the header. The exporter ignores the iteration
+and rejects duplicate query-document pairs.
+
+From the repository root, try the same comparison with four-column judgments.
+
+```sh
+mkdir -p .rankings
+python3 examples/beir/export.py --trec-qrels examples/beir/qrels.trec examples/beir/baseline.run.trec > .rankings/base.json
+python3 examples/beir/export.py --trec-qrels examples/beir/qrels.trec examples/beir/candidate.json > .rankings/new.json
+```
+
+The exporter treats grades at or above `--min-grade` (default 1) as relevant.
+The action computes binary nDCG. Grades below the threshold, including negative
+grades, count as nonrelevant. Check the cutoff and tie order when comparing
+these scores with trec_eval.

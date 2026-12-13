@@ -1,0 +1,24 @@
+{
+  "query-numeric": {
+    "result": {
+      "points": [
+        {"id": 42, "version": 3, "score": 0.91},
+        {"id": 7, "version": 3, "score": 0.74},
+        {"id": 0, "version": 1, "score": 0.68}
+      ]
+    },
+    "status": "ok",
+    "time": 0.002
+  },
+  "query-uuid": {
+    "result": {
+      "points": [
+        {"id": "5c56c793-69f3-4fbf-87e6-c4bf54c28c26", "version": 2, "score": 0.88},
+        {"id": "a2d4e9b0-1f3c-4c6e-9b8a-7d2f0e5c3a11", "version": 2, "score": 0.52}
+      ]
+    },
+    "status": "ok",
+    "time": 0.001
+  },
+  "query-empty": {"result": {"points": []}, "status": "ok", "time": 0.001}
+}

@@ -133,6 +133,23 @@ absolute loss on each metric. The check compares unrounded scores with a
 `mrr-delta` (candidate minus baseline) and `regressed` (true or false).
 Invalid input fails the step before it reports scores.
 
+### Find regressions hidden by the average
+
+Add `show-regressions: 'true'` under `with` to see up to five queries with
+the largest nDCG drops. Suppose each of two queries has one relevant result.
+One moves from second to first and the other from first to second.
+The average stays flat. At `k: 2`, the summary shows the second query.
+
+| Baseline row | First hit before | First hit after | nDCG change |
+|---:|---:|---:|---:|
+| 2 | 1 | 2 | -0.369070 |
+
+With multiple relevant results, nDCG can fall even if the first hit stays put.
+Rows start at 1 in the baseline JSON array. Ties follow baseline order.
+`no hit` means no relevant result appeared in the top `k`. The table omits
+query and document IDs. It is off by default and leaves the aggregate
+pass/fail rule unchanged.
+
 ## Contribute
 
 [Find an open first issue](https://github.com/RizgarOzan/rag-regression-check/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22).
@@ -144,8 +161,7 @@ or adapt the [SQLite exporter](examples/sqlite/export.py) for a different engine
 You can reproduce a report locally with the [Python example](examples/sqlite).
 
 For a small first contribution, see how [rishav-raj-genx added Elasticsearch support](https://github.com/RizgarOzan/rag-regression-check/pull/3)
-with saved responses and five tests. For a change to the report itself,
-[help identify queries that got worse even when the average stayed flat](https://github.com/RizgarOzan/rag-regression-check/issues/2).
+with saved responses and five tests.
 
 Run `python3 -m unittest -v` from the checkout before submitting a change.
 

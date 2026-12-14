@@ -40,7 +40,7 @@ def score(gold, ranking, k):
     return dcg / ideal, len(hits) / len(gold), 1 / hits[0] if hits else 0.0
 
 
-def compare(base, candidate, k):
+def compare(base, candidate, k, *, summary=None):
     if type(k) is not int or k < 1:
         raise ValueError("k must be a positive integer")
     a, b = index(base, "baseline"), index(candidate, "candidate")
@@ -49,11 +49,26 @@ def compare(base, candidate, k):
     if any(a[q][0] != b[q][0] for q in a):
         raise ValueError("Relevant document IDs changed between runs")
 
-    def averages(run):
-        scores = (score(*run[q], k) for q in a)
+    before = [score(*a[q], k) for q in a]
+    after = [score(*b[q], k) for q in a]
+    if summary is not None:
+        drops = sorted((new[0] - old[0], row, old[2], new[2])
+                       for row, (old, new) in enumerate(zip(before, after), 1)
+                       if new[0] < old[0])
+        summary.extend(["", f"### Largest per-query nDCG@{k} drops", ""])
+        if drops:
+            summary.extend(["| Baseline row | First hit before | First hit after | nDCG change |",
+                            "|---:|---:|---:|---:|"])
+            for delta, row, old, new in drops[:5]:
+                rank = round(1 / new) if new else "no hit"
+                summary.append(f"| {row} | {round(1 / old)} | {rank} | {delta:.6f} |")
+        else:
+            summary.append("No per-query nDCG drops.")
+
+    def averages(scores):
         return [math.fsum(col) / len(a) for col in zip(*scores)]
 
-    return dict(zip(("ndcg", "recall", "mrr"), zip(averages(a), averages(b))))
+    return dict(zip(("ndcg", "recall", "mrr"), zip(averages(before), averages(after))))
 
 
 def read(name):
@@ -72,7 +87,11 @@ def main():
     if not 0 <= limit <= 1:
         raise ValueError("max-drop must be between 0 and 1")
     base = read("BASELINE")
-    scores = compare(base, read("CANDIDATE"), k)
+    show = os.environ.get("SHOW_REGRESSIONS", "false").lower()
+    if show not in ("true", "false"):
+        raise ValueError("show-regressions must be true or false")
+    details = []
+    scores = compare(base, read("CANDIDATE"), k, summary=details if show == "true" else None)
     lines = [f"## Retrieval comparison ({len(base)} queries)", "",
              "| Metric | Baseline | Candidate | Change |",
              "|---|---:|---:|---:|"]
@@ -87,7 +106,7 @@ def main():
         print(f"regressed={str(bool(failed)).lower()}", file=out)
     lines += ["", f"Allowed absolute drop per metric: {limit:g}.",
               "Exceeded by " + ", ".join(failed) + "." if failed else "All metrics within tolerance."]
-    report = "\n".join(lines)
+    report = "\n".join(lines + details)
     print(report)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf8") as summary:
         print(report, file=summary)

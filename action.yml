@@ -16,6 +16,9 @@ inputs:
   max-drop:
     description: Largest permitted absolute decrease per metric
     default: '0'
+  show-regressions:
+    description: Show up to five baseline rows with the largest nDCG drops
+    default: 'false'
 outputs:
   regressed:
     description: True if any score fell beyond tolerance
@@ -38,5 +41,6 @@ runs:
         BASELINE: ${{ inputs.baseline }}
         CANDIDATE: ${{ inputs.candidate }}
         CUTOFF: ${{ inputs.k }}
+        SHOW_REGRESSIONS: ${{ inputs.show-regressions }}
         LIMIT: ${{ inputs.max-drop }}
       run: python3 -I "$GITHUB_ACTION_PATH/check.py"

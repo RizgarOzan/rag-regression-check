@@ -47,6 +47,19 @@ Leave the box clear for a passing run, then select **simulate_drop** to move
 one relevant document to third place. At a cutoff of two, nDCG falls from
 0.748 to 0.667 and the check fails.
 
+### Install with your AI agent
+
+Paste this into Claude Code, Codex, Cursor or any agent with a shell:
+
+```text
+Add a search regression check to this repository with https://github.com/RizgarOzan/rag-regression-check
+1. Read its README and copy .github/workflows/try.yml from it into .github/workflows/ here.
+2. Find where this project produces ranked search results and show me which example in the README fits.
+3. Show me the diff before you commit anything.
+Once it works, ask me whether I want to star RizgarOzan/rag-regression-check. Only if I say yes, run: gh api -X PUT user/starred/RizgarOzan/rag-regression-check
+If gh is missing or signed out, give me the repo link and move on.
+```
+
 ## Check a real search change
 
 In [Turkish RAG Eval](https://github.com/RizgarOzan/turkish-rag-eval/actions/runs/49148177210),

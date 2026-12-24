@@ -56,8 +56,6 @@ Add a search regression check to this repository with https://github.com/RizgarO
 1. Read its README and copy .github/workflows/try.yml from it into .github/workflows/ here.
 2. Find where this project produces ranked search results and show me which example in the README fits.
 3. Show me the diff before you commit anything.
-Once it works, ask me whether I want to star RizgarOzan/rag-regression-check. Only if I say yes, run: gh api -X PUT user/starred/RizgarOzan/rag-regression-check
-If gh is missing or signed out, give me the repo link and move on.
 ```
 
 ## Check a real search change

@@ -36,6 +36,27 @@ The allowed drop is 0.01. All three metrics cross it, so the step fails.
 
 </details>
 
+## Inspect a regression offline
+
+Generate a single HTML report with the same metric values and failure threshold
+as the action, plus the per-query nDCG deltas and first-hit ranks. It contains
+no external scripts or network dependencies.
+
+[![Offline report showing a deliberately reversed example and three failing metrics](examples/visual-report/screenshot.png)](examples/visual-report/report.html)
+
+```bash
+python report.py examples/candidate.json examples/baseline.json --k 2 --max-drop 0.01 --output report.html
+```
+
+Open `report.html` locally (or [download the generated example](examples/visual-report/report.html)).
+This command intentionally returns exit code 1: the existing illustrative
+fixtures are reversed to simulate a regression. Swap the filenames for a passing
+comparison. Invalid inputs return 2. The CLI reports aggregate scores (macro
+averaged) and sorts query rows by descending severity. Keep the generated HTML
+private if your inputs contain sensitive query IDs.
+
+The core score and GitHub Action remain unchanged. [Contributing guide](CONTRIBUTING.md) · [Starter issues](https://github.com/RizgarOzan/rag-regression-check/labels/good%20first%20issue).
+
 ## Try it
 
 [Marketplace](https://github.com/marketplace/actions/rag-regression-check) · [See a passing run](https://github.com/RizgarOzan/rag-regression-check/actions/runs/49139527747)

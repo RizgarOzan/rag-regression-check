@@ -1,0 +1,8 @@
+[
+  {"query_id": "query-tie", "document_id": "doc-c", "distance": 0.4},
+  {"query_id": "query-tie", "document_id": "doc-b", "distance": 0.1},
+  {"query_id": "query-tie", "document_id": "doc-a", "distance": 0.1},
+  {"query_id": "query-tie", "document_id": "doc-a", "distance": 0.3},
+  {"query_id": "query-second", "document_id": "doc-e", "distance": 0.2},
+  {"query_id": "query-second", "document_id": "doc-f", "distance": 0.3}
+]

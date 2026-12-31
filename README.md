@@ -19,6 +19,7 @@ Python standard library. It needs no API key, model or network call to score.
 | [Check your documentation](examples/docs-search) | Index a Markdown folder locally and see whether readers can find the right page after an edit. |
 | [Compare two CSV rankings](examples/csv) | Score a spreadsheet of labelled search results without running a database. |
 | [Elasticsearch](https://github.com/RizgarOzan/rag-regression-check/tree/main/examples/elasticsearch) | Turn saved hits into ranked document IDs. Try a repeated chunk and an empty result without a running cluster. |
+| [pgvector](examples/pgvector) | Convert saved distance rows into deterministic rankings, including repeated chunks and queries with no hits. |
 | [SQLite FTS5](https://github.com/RizgarOzan/rag-regression-check/tree/main/examples/sqlite) · [CI runs](https://github.com/RizgarOzan/rag-regression-check/actions/workflows/sqlite.yml) | Boost title matches in a small help centre. The refund policy moves ahead of a shipping article. |
 | [One-file demo](#try-it) | Push one hit below the cutoff and watch the check fail. |
 | [Turkish BM25](#check-a-real-search-change) | Remove stemming across 58 queries and measure the loss in recall. |

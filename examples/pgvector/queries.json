@@ -1,0 +1,5 @@
+[
+  {"id": "query-tie", "relevant": ["doc-a"]},
+  {"id": "query-second", "relevant": ["doc-e"]},
+  {"id": "query-empty", "relevant": ["doc-d"]}
+]
